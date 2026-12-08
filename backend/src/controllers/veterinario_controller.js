@@ -1,4 +1,5 @@
 import { sendMailToRecoveryPassword, sendMailToRegister } from "../helpers/sendMail.js"
+import { crearTokenJWT } from "../middlewares/JWT.js"
 import Veterinario from "../models/Veterinario.js"
 
 const registro = async (req,res)=>{
@@ -113,11 +114,63 @@ const crearNuevoPassword = async(req, res)=>{
     }
 }
 
+const login = async(req, res) => {
+    try {
+        //Paso 1
+        const {email, password} = req.body
+        //Paso 2
+        if (Object.values(req.body).includes("")) return res.status(400).json({msg:"Lo sentimos, debes llenar todos los campos"})
+
+        const veterinarioBDD = await Veterinario.findOne({email})
+        //Otro metodo 
+        // const veterinarioBDD = await Veterinario.findOne({email}).select("-status -__v ")
+        if (!veterinarioBDD) return res.status(404).json({msg: "El usuario no se encuentra registrado"})
+
+        if(!veterinarioBDD.confirmEmail) return res.status(403).json({msg: "Debes verificar tu cuenta antes de iniciar sesion"})
+
+        const verificarPassword = await veterinarioBDD.matchPassword(password)
+        if(!verificarPassword) return res.status(401).json({msg: "El password no es correcto"})
+        //Paso 3
+        const {nombre, apellido, direccion, telefono, _id, rol} = veterinarioBDD
+        const token = crearTokenJWT(veterinarioBDD._id, veterinarioBDD.rol)
+        //Paso 4
+        res.status(200).json({
+            token,
+            rol,
+            nombre,
+            apellido,
+            direccion,
+            telefono,
+            _id,
+            email:veterinarioBDD.email
+        })
+
+    } catch (error) {
+        res.status(500).json({msg: `❌ Error en el servidor - ${error}`})
+    }
+}
+
+const perfil = (req, res) => {
+    try {
+        // Paso 1 Obtener
+        // Paso 2 Validar
+        // Paso 3 Logica
+        const {token, confirmEmail, createdAT, updatedAt, __v, ...datosPerfil} = req.veterinarioHeader
+    
+        // Paso 4 Respuesta
+        res.status(200).json(datosPerfil)
+    } catch(error){
+        res.status(500).json({msg: `❌ Error en el servidor - ${error}`})
+    }
+}
+
 // Exportación nombrada
 export {
     registro,
     confirmarMail,
     recuperarPassword,
     comprobarTokenPassword,
-    crearNuevoPassword
+    crearNuevoPassword,
+    login,
+    perfil
 }
