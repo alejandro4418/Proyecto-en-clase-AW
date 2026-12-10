@@ -4,10 +4,12 @@ import { CardProfile } from '../components/profile/CardProfile'
 import FormProfile from '../components/profile/FormProfile'
 
 
+
+
 const Profile = () => {
 
     const fecha = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-    
+
     return (
         <>
 

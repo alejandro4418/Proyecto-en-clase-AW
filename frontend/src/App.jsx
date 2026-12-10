@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { Home } from './pages/Home'
 import Login from './pages/Login'
@@ -15,32 +14,52 @@ import Update from './pages/Update'
 import Chat from './pages/Chat'
 import Reset from './pages/Reset'
 import Panel from './pages/Panel'
+import PublicRoute from './routes/PublicRoute.jsx'
+import ProtectedRoute from './routes/ProtectedRoute.jsx'
 
 
+import storeProfile from './context/storeProfile.jsx'
+import storeAuth from './context/storeAuth.jsx'
+import { useEffect } from 'react'
 
 function App() {
+
+
+  const { profile} = storeProfile()
+  const { token } = storeAuth()
+
+  useEffect(()=>{
+    if (token){
+      profile()
+    }
+  }, [token])
+
   return (
     <>
     <BrowserRouter>
       <Routes>
-        
-        <Route index element={<Home/>}/>
-        <Route path='login' element={<Login/>}/>
-        <Route path='register' element={<Register/>}/>
-        <Route path='forgot/:id' element={<Forgot/>}/>
-        <Route path='confirm/:token' element={<Confirm/>}/>
-        <Route path='reset/:token' element={<Reset/>}/>
-        <Route path='*' element={<NotFound />} />
+        <Route element={<PublicRoute/>}>
+          <Route index element={<Home/>}/>
+          <Route path='login' element={<Login/>}/>
+          <Route path='register' element={<Register/>}/>
+          <Route path='forgot/:id' element={<Forgot/>}/>
+          <Route path='confirm/:token' element={<Confirm/>}/>
+          <Route path='reset/:token' element={<Reset/>}/>
+          <Route path='*' element={<NotFound />} />
+        </Route>
 
 
-        <Route path='/dashboard' element={<Dashboard/>}>
-          <Route index element={<Panel/>}/>
-          <Route path='profile' element={<Profile/>}/>
-          <Route path='list' element={<List/>}/>
-          <Route path='details/:id' element={<Details/>}/>
-          <Route path='create' element={<Create/>}/>
-          <Route path='update/:id' element={<Update/>}/>
-          <Route path='chat' element={<Chat/>}/>
+        <Route element={<ProtectedRoute />}>
+            <Route path='/dashboard' element={<Dashboard/>}>
+              <Route index element={<Panel/>}/>
+              <Route path='profile' element={<Profile/>}/>
+              <Route path='list' element={<List/>}/>
+              <Route path='details/:id' element={<Details/>}/>
+              <Route path='create' element={<Create/>}/>
+              <Route path='update/:id' element={<Update/>}/>
+              <Route path='chat' element={<Chat/>}/>
+        </Route>
+
 
         </Route>
 

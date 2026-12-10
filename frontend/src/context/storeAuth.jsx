@@ -1,17 +1,19 @@
 import { create } from 'zustand'
-import { persist } from "zustand/middleware"
-
+import { persist} from 'zustand/middleware'
 const storeAuth = create(
+    
     persist(
         (set) => ({
             token: null,
-            rol: null,
+            rol:null,
             setToken: (token) => set({ token }),
-            setRol: (rol) => set({ rol }),
-            clearToken: () =>({ token: null})
+            setRol: (rol) => set( { rol }),
+            clearToken: () => set( { token: null})
         }),
-        {name: "auth-token"}
+        
+        { name: "auth-token" }
     )
+
 )
 
 export default storeAuth
