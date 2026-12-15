@@ -5,6 +5,7 @@ import cors from 'cors'
 
 
 import routerVeterinarios from "./routers/veterinario_routes.js"
+import routerPacientes from "./routers/paciente_routers.js"
 
 
 // Inicializaciones
@@ -34,6 +35,8 @@ app.set("port", process.env.PORT || 5000)
 app.get("/",(req,res)=>res.status(200).json({msg:"Bienvenido a la API de veterinarios"}))
     
 app.use("/api",routerVeterinarios)
+
+app.use("/api", routerPacientes)
 
 
 
